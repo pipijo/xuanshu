@@ -1,5 +1,6 @@
 package com.github.kr328.clash
 
+import android.app.ActivityManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -52,8 +53,19 @@ class MainActivity : AppCompatActivity(), Broadcasts.Observer {
         startFlow(auto = pendingAutoStart, fromNotification = true)
     }
 
+    // 从最近任务隐藏：系统/启动器把任务带到前台时会清掉 exclude 标记，
+    // 只在开关切换或 onCreate 设置一次不够（再次进入退出后就不隐藏）。
+    // 每次 onCreate/onResume/onPause 都按开关状态重新应用。
+    private fun applyExcludeFromRecents() {
+        val hide = UiStore(this).hideFromRecents
+        (getSystemService(ActivityManager::class.java))?.appTasks?.forEach { task ->
+            task.setExcludeFromRecents(hide)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyExcludeFromRecents()
         controller = BoxController(this, scope)
         setContentView(ComposeView(this).apply {
             setContent {
@@ -75,7 +87,18 @@ class MainActivity : AppCompatActivity(), Broadcasts.Observer {
         scope.launch { controller.refreshAll() }
     }
 
+    override fun onResume() {
+        super.onResume()
+        applyExcludeFromRecents()
+    }
+
+    override fun onPause() {
+        applyExcludeFromRecents()
+        super.onPause()
+    }
+
     override fun onStop() {
+        applyExcludeFromRecents()
         Remote.broadcasts.removeObserver(this)
         super.onStop()
     }

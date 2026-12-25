@@ -50,6 +50,7 @@
             android:name=".MainActivity"
             android:configChanges="uiMode"
             android:exported="true"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/launch_name"
             android:launchMode="singleTask">
             <intent-filter>
@@ -63,6 +64,8 @@
         <activity-alias
             android:name=".MainActivityAlias"
             android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/launch_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

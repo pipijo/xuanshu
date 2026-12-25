@@ -115,7 +115,7 @@ fun SettingsRootPage(ctl: BoxController, onOpen: (SettingsSub) -> Unit) {
             }
             Spacer(Modifier.height(16.dp))
             Text(
-                "玄枢 XuanShu 4.12.0 · 内核 mihomo（Clash Meta）",
+                "玄枢 XuanShu 4.13.0 · 内核 mihomo（Clash Meta）",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 4.dp),

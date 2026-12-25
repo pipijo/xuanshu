@@ -143,14 +143,28 @@ abstract class BaseActivity<D : Design<*>> : AppCompatActivity(),
         super.onCreate(savedInstanceState)
         applyDayNight()
 
-        // Apply excludeFromRecents setting to all app tasks.
-        checkNotNull(getSystemService<ActivityManager>()).appTasks.forEach { task ->
-            task.setExcludeFromRecents(uiStore.hideFromRecents)
-        }
+        applyExcludeFromRecents()
 
         launch {
             main()
         }
+    }
+
+    // 任务被带到前台时系统会清掉 exclude 标记，每次生命周期都重新应用。
+    private fun applyExcludeFromRecents() {
+        getSystemService<ActivityManager>()?.appTasks?.forEach { task ->
+            task.setExcludeFromRecents(uiStore.hideFromRecents)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        applyExcludeFromRecents()
+    }
+
+    override fun onPause() {
+        applyExcludeFromRecents()
+        super.onPause()
     }
 
     override fun onStart() {
